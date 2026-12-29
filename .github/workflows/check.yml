@@ -1,0 +1,72 @@
+name: Check TeX Live
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    tags: ['v2026.[0-9]+.[0-9]+']
+permissions:
+  contents: read
+env:
+  IMAGE: ghcr.io/namishu/texlive
+jobs:
+  check:
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build and test native image
+        run: |
+          image="$IMAGE:check-$ARCH"
+          docker build --pull -t "$image" .
+          test "$(docker image inspect "$image" --format '{{.Architecture}}')" = "$ARCH"
+          sh tests/run.sh "$image"
+          docker image inspect "$image" --format '{{.Architecture}} {{.Size}}'
+      - if: github.event_name == 'push'
+        run: docker save "$IMAGE:check-$ARCH" -o "$ARCH.tar"
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: image-${{ matrix.arch }}
+          path: ${{ matrix.arch }}.tar
+          retention-days: 1
+          if-no-files-found: error
+  publish:
+    needs: check
+    if: github.event_name == 'push' && github.repository == 'namishu/docker-texlive'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: image-*
+          merge-multiple: true
+      - name: Publish tested images to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          trap 'docker logout ghcr.io' EXIT
+          for arch in amd64 arm64; do
+            docker load -i "$arch.tar"
+            docker tag "$IMAGE:check-$arch" "$IMAGE:$version-$arch"
+            docker push "$IMAGE:$version-$arch"
+          done
+          docker buildx imagetools create -t "$IMAGE:$version" -t "$IMAGE:2026" -t "$IMAGE:latest" \
+            "$IMAGE:$version-amd64" "$IMAGE:$version-arm64"
+          docker buildx imagetools inspect "$IMAGE:$version" --raw | jq -e \
+            '([.manifests[].platform | select(.os == "linux") | .architecture] | unique) == ["amd64","arm64"]'
