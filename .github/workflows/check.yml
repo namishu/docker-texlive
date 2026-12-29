@@ -11,5 +11,5 @@ jobs:
         with:
           persist-credentials: false
       - run: docker build --pull -t namishu/texlive:check .
-      - run: docker run --rm --network none -i namishu/texlive:check sh -s < tests/check.sh
+      - run: sh tests/run.sh namishu/texlive:check
       - run: docker image inspect namishu/texlive:check --format '{{.Size}}'
