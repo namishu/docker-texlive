@@ -15,8 +15,6 @@
 - **编译工具**：XeLaTeX、latexmk
 - **支持架构**：Linux amd64、arm64
 
-自定义模板需自行提供。
-
 ### 内置宏包
 
 镜像包含 CTeX、xeCJK、AMS-LaTeX、TikZ、Beamer 等。直接安装的宏包见[宏包清单](texlive-packages.txt)。
