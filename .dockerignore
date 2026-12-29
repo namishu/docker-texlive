@@ -1,3 +1,4 @@
 **
 !Dockerfile
 !texlive-packages.txt
+!install-fonts.sh

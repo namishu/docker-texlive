@@ -22,8 +22,9 @@ RUN set -eu; \
     tlmgr --version | grep 'version 2026'; \
     xargs -r tlmgr --repository "$repo" install < /opt/texlive-packages.txt; \
     xelatex --version | grep 'TeX Live 2026'; \
-    fc-cache -f; \
     cd /; rm -rf /tmp/tl
+
+RUN --mount=type=bind,source=install-fonts.sh,target=/tmp/install-fonts.sh sh /tmp/install-fonts.sh
 
 WORKDIR /work
 USER 65534:65534
