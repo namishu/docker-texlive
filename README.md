@@ -1,6 +1,6 @@
 # docker-texlive
 
-纳米树的 TeX Live 2026 编译镜像，支持 Linux amd64 和 arm64 上的 XeLaTeX 和 latexmk。业务模板和专用字体由调用方提供。镜像尚未发布。
+纳米树的 TeX Live 2026 编译镜像，支持 Linux amd64 和 arm64 上的 XeLaTeX 和 latexmk。业务模板和专用字体由调用方提供。镜像地址为 `ghcr.io/namishu/texlive`。
 
 ## 构建和检查
 
@@ -27,6 +27,6 @@ docker run --rm --network none --user "$(id -u):$(id -g)" \
 
 ## 发布
 
-PR 和手动检查只构建和测试。推送形如 v2026.1.0 的新版本标签时，同一工作流在两个架构都通过断网编译后，使用仓库密钥 DOCKERHUB_USERNAME 和 DOCKERHUB_TOKEN 将已测试镜像推送到 Docker Hub。CI 在 amd64 上使用 QEMU 验证 arm64。
+PR 和手动检查只构建和测试。推送形如 v2026.1.0 的新版本标签时，同一工作流在两个架构都通过断网编译后，通过 GitHub Actions 自动生成的临时令牌将已测试镜像推送到 GHCR。两个架构使用各自的原生运行器并行验证。只有发布任务具有 packages: write 权限。
 
 每次发布使用新版本号。以 v2026.1.0 为例，工作流先推送 2026.1.0-amd64 和 2026.1.0-arm64，再为同一个多架构镜像设置 2026.1.0、2026 和 latest 标签。生产环境建议固定多架构镜像摘要。
