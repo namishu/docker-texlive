@@ -10,6 +10,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - run: docker build --pull -t texlive:check .
-      - run: docker run --rm --network none -i texlive:check sh -s < tests/check.sh
-      - run: docker image inspect texlive:check --format '{{.Size}}'
+      - run: docker build --pull -t namishu/texlive:check .
+      - run: docker run --rm --network none -i namishu/texlive:check sh -s < tests/check.sh
+      - run: docker image inspect namishu/texlive:check --format '{{.Size}}'
