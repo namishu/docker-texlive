@@ -11,14 +11,22 @@
 
 无需在本地安装 TeX Live，即可使用 Docker 将 LaTeX 文档编译为 PDF。
 
+- **发行版**：TeX Live 2026
 - **编译工具**：XeLaTeX、latexmk
-- **中文排版**：CTeX、xeCJK
-- **内置字体**：思源黑体简体中文 2.005、霞鹜文楷 1.530（均含 Light 和 Medium 字重）
-- **数学排版**：AMS-LaTeX、TikZ
-- **演示文稿**：Beamer
 - **支持架构**：Linux amd64、arm64
 
-查看[完整宏包清单](texlive-packages.txt)。自定义模板需自行提供。
+自定义模板需自行提供。
+
+### 内置宏包
+
+镜像包含 CTeX、xeCJK、AMS-LaTeX、TikZ、Beamer 等。直接安装的宏包见[宏包清单](texlive-packages.txt)。
+
+### 内置字体
+
+| 字体 | 版本 | 字重 |
+|---|---|---|
+| 思源黑体简体中文 | 2.005 | Light、Medium |
+| 霞鹜文楷 | 1.530 | Light、Medium |
 
 ## 快速开始
 
