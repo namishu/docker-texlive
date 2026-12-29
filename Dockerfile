@@ -1,7 +1,7 @@
 FROM debian:forky-slim@sha256:bb5ddb306e3f22778718ecf5a431d5238d01301ff307429a3f0ca9f3fbd0015c
 LABEL org.opencontainers.image.source="https://github.com/namishu/docker-texlive"
 
-ENV PATH=/opt/texlive/bin/x86_64-linux:$PATH
+ENV PATH=/opt/texlive/bin/current:$PATH
 RUN set -eu; \
     apt-get update; \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -18,6 +18,7 @@ RUN set -eu; \
     tar xzf install-tl-unx.tar.gz --strip-components=1; \
     perl ./install-tl -no-interaction -repository "$repo" -scheme infraonly \
         -texdir /opt/texlive -no-doc-install -no-src-install; \
+    ln -s /opt/texlive/bin/*-linux /opt/texlive/bin/current; \
     tlmgr --version | grep 'version 2026'; \
     xargs -r tlmgr --repository "$repo" install < /opt/texlive-packages.txt; \
     xelatex --version | grep 'TeX Live 2026'; \

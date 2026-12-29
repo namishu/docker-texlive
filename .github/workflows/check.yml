@@ -1,15 +1,46 @@
 name: Check TeX Live
-on: [pull_request, workflow_dispatch]
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    tags: ['v2026.[0-9]+.[0-9]+']
 permissions:
   contents: read
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - run: docker build --pull -t namishu/texlive:check .
-      - run: sh tests/run.sh namishu/texlive:check
-      - run: docker image inspect namishu/texlive:check --format '{{.Size}}'
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130
+        with:
+          platforms: arm64
+      - name: Build and test both platforms
+        run: |
+          for arch in amd64 arm64; do
+            image="namishu/texlive:check-$arch"
+            export DOCKER_DEFAULT_PLATFORM="linux/$arch"
+            docker build --pull --platform "linux/$arch" -t "$image" .
+            test "$(docker image inspect "$image" --format '{{.Architecture}}')" = "$arch"
+            sh tests/run.sh "$image"
+            docker image inspect "$image" --format '{{.Architecture}} {{.Size}}'
+          done
+      - name: Publish tested images to Docker Hub
+        if: github.event_name == 'push' && github.repository == 'namishu/docker-texlive'
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          image=namishu/texlive
+          echo "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+          trap 'docker logout' EXIT
+          for arch in amd64 arm64; do
+            docker tag "$image:check-$arch" "$image:$version-$arch"
+            docker push "$image:$version-$arch"
+          done
+          docker buildx imagetools create -t "$image:$version" -t "$image:2026" -t "$image:latest" \
+            "$image:$version-amd64" "$image:$version-arm64"
+          docker buildx imagetools inspect "$image:$version"
