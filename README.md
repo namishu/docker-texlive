@@ -4,7 +4,7 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Namishu-Typesetting-000000?style=flat" alt="Namishu Typesetting">
-  <img src="https://img.shields.io/badge/Version-v2026.1.0-E05D44?style=flat" alt="Version v2026.1.0">
+  <img src="https://img.shields.io/badge/Version-v2026.2.0-E05D44?style=flat" alt="Version v2026.2.0">
 </p>
 
 ## 简介
@@ -19,7 +19,7 @@
 
 查看[完整宏包清单](texlive-packages.txt)。自定义模板需自行提供。
 
-源码构建的镜像内置思源黑体简体中文 2.005 和霞鹜文楷 1.530，各含 Light 和 Medium 两个字重。已发布的 2026.1.0 仍需自行提供中文字体。
+自 2026.2.0 起，镜像内置思源黑体简体中文 2.005 和霞鹜文楷 1.530，各含 Light 和 Medium 两个字重。
 
 ## 快速开始
 
