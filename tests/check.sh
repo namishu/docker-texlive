@@ -4,6 +4,11 @@ export HOME="$(mktemp -d)"
 trap 'rm -rf "$HOME"' EXIT
 cd "$HOME"
 export TEXMFHOME="$HOME/tree"
+fonts="$(kpsewhich -var-value=TEXMFDIST)/fonts"
+test -d "$fonts"
+for dir in truetype/public/yinshui afm vf type1/arphic type1/wadalab type1/uhc cmap misc/cns; do
+    if [ -e "$fonts/$dir" ]; then echo "Unexpected font directory: $dir"; exit 1; fi
+done
 for file in xeCJK.sty ulem.sty xeCJKfntef.sty accsupp.sty lmodern.sty extarticle.cls aliascnt.sty texgyreheros-regular.otf \
             beamer.cls tikz.sty listings.sty booktabs.sty ragged2e.sty parskip.sty caption.sty; do
     kpsewhich "$file" >/dev/null || { echo "Missing $file"; exit 1; }
@@ -25,10 +30,13 @@ for cls in article beamer; do
 \usepackage{xeCJKfntef}
 \setCJKmainfont[BoldFont=LXGWWenKai-Medium.ttf]{LXGWWenKai-Light.ttf}
 \setCJKsansfont[BoldFont=ntex-SourceHanSansSC-Medium.otf]{ntex-SourceHanSansSC-Light.otf}
-\usepackage{tikz,amsmath,sampleexternal}
+\usepackage{tikz,amsmath,amssymb,sampleexternal}
 \begin{document}
 \begin{frame}
-{\rmfamily\External{} \textbf{中文数学}} {\sffamily\External{} \textbf{中文数学}} $\frac{1}{2}$ \tikz\draw (0,0) circle (2pt);
+% Without XeTeX's tex-text mapping, -- silently stays two hyphens.
+{\fontspec{lmroman10-regular.otf}[Ligatures=TeX]
+ \sbox0{--}\sbox2{–}\ifdim\wd0=\wd2\else\errmessage{Missing en dash mapping}\fi}
+{\rmfamily\External{} \textbf{中文数学}} {\sffamily\External{} \textbf{中文数学}} $\frac{1}{2}\in\mathbb{R}$ \tikz\draw (0,0) circle (2pt);
 \end{frame}
 \end{document}
 TEX

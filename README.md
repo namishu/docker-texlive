@@ -26,6 +26,14 @@
 | 思源黑体简体中文 | 2.005 | Light、Medium |
 | 霞鹜文楷 | 1.530 | Light、Medium |
 
+ntex 和 natex 已在模板中指定中文字体。当前源码构建的镜像已移除 Yinshui。直接使用 CTeX 或 xeCJK 时，请显式指定中文字体。以下示例使用霞鹜文楷排正文、思源黑体排无衬线文字。
+
+```tex
+\documentclass[fontset=none]{ctexart}
+\setCJKmainfont[BoldFont=LXGWWenKai-Medium.ttf]{LXGWWenKai-Light.ttf}
+\setCJKsansfont[BoldFont=SourceHanSansSC-Medium.otf]{SourceHanSansSC-Light.otf}
+```
+
 ## 快速开始
 
 拉取镜像。
