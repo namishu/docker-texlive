@@ -9,6 +9,7 @@ RUN set -eu; \
     rm -rf /var/lib/apt/lists/*
 
 COPY texlive-packages.txt /opt/texlive-packages.txt
+# Prune in the install layer. Keep XeTeX punctuation maps and Type 1 math fonts.
 RUN set -eu; \
     mkdir /tmp/tl; cd /tmp/tl; \
     repo=https://mirrors.mit.edu/CTAN/systems/texlive/tlnet; \
@@ -21,6 +22,9 @@ RUN set -eu; \
     ln -s /opt/texlive/bin/*-linux /opt/texlive/bin/current; \
     tlmgr --version | grep 'version 2026'; \
     xargs -r tlmgr --repository "$repo" install < /opt/texlive-packages.txt; \
+    cd /opt/texlive/texmf-dist/fonts; \
+    rm -rf truetype/public/yinshui afm vf type1/arphic type1/wadalab type1/uhc cmap misc/cns; \
+    mktexlsr /opt/texlive/texmf-dist; \
     xelatex --version | grep 'TeX Live 2026'; \
     cd /; rm -rf /tmp/tl
 
