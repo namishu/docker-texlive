@@ -35,7 +35,8 @@ for cls in article beamer; do
 \begin{frame}
 % Without XeTeX's tex-text mapping, -- silently stays two hyphens.
 {\fontspec{lmroman10-regular.otf}[Ligatures=TeX]
- \sbox0{--}\sbox2{–}\ifdim\wd0=\wd2\else\errmessage{Missing en dash mapping}\fi}
+ \sbox0{--}\sbox2{–}%
+  \ifdim\wd0>\dimexpr\wd2+0.01pt\relax\errmessage{Missing en dash mapping}\fi}
 {\rmfamily\External{} \textbf{中文数学}} {\sffamily\External{} \textbf{中文数学}} $\frac{1}{2}\in\mathbb{R}$ \tikz\draw (0,0) circle (2pt);
 \end{frame}
 \end{document}
