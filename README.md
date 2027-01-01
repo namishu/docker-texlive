@@ -13,6 +13,7 @@
 
 - **发行版**：TeX Live 2026
 - **编译工具**：XeLaTeX、latexmk
+- **源码检查**：ChkTeX
 - **支持架构**：Linux amd64、arm64
 
 ### 内置宏包
