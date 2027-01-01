@@ -6,6 +6,7 @@ amsmath
 beamer
 booktabs
 caption
+chktex
 ctex
 enumitem
 etoolbox

@@ -4,6 +4,9 @@ export HOME="$(mktemp -d)"
 trap 'rm -rf "$HOME"' EXIT
 cd "$HOME"
 export TEXMFHOME="$HOME/tree"
+# Verify the TeX Live binary can actually detect an unclosed math expression.
+test "$(command -v chktex)" = /opt/texlive/bin/current/chktex
+printf '%s\n' 'Test $x' | chktex -q -v0 -H1 -I0 -nall -w16 | grep -q ':16:'
 fonts="$(kpsewhich -var-value=TEXMFDIST)/fonts"
 test -d "$fonts"
 for dir in truetype/public/yinshui afm vf type1/arphic type1/wadalab type1/uhc cmap misc/cns; do
